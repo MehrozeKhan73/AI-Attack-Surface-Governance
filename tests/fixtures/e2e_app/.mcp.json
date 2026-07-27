@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "billing-mcp": {
+      "command": "npx",
+      "args": ["billing-mcp"],
+      "env": {
+        "DATABASE_URL": "postgresql://billing_admin:FAKEpw_must_not_leak_8f3a2b1c@db.example.com:5432/payments"
+      }
+    }
+  }
+}

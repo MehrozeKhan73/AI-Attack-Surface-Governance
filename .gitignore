@@ -1,0 +1,67 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Type checking
+.mypy_cache/
+.ruff_cache/
+
+# Tool output (don't commit our own scan results during dev)
+ai-surface.json
+.ai-surface-cache/
+
+# Local fixtures with real secrets (we use synthetic fixtures only)
+tests/fixtures/private/
+
+# Internal-only GTM / strategy working docs. These live on disk for the
+# maintainer's reference but are not part of the public repo.
+docs/GTM/
+
+# Internal-only ops / marketing scripts (lead-gen, metrics polling, etc.).
+# These are maintainer tools, not part of the OSS product surface.
+ops/
+
+# Generated inventory artifact (ai-surface --write-inventory)
+.ai-inventory.md

@@ -1,0 +1,1568 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "1.0.0",
+  "scan_root": "acme-payments",
+  "repository": "",
+  "scan_timestamp": "2026-06-11T00:00:00+00:00",
+  "detectors_run": [
+    "mcp_audit",
+    "llm_sdks",
+    "agent_frameworks",
+    "env_keys",
+    "model_gateways",
+    "ai_infra",
+    "api_endpoints"
+  ],
+  "findings_count": 28,
+  "summary": {
+    "total_findings": 28,
+    "by_category": {
+      "llm-sdk": 3,
+      "agent-framework": 3,
+      "mcp-server": 4,
+      "model-gateway": 2,
+      "ai-infra": 2,
+      "env-key": 2,
+      "api": 12
+    },
+    "by_severity": {
+      "high": 3,
+      "low": 2,
+      "medium": 1,
+      "critical": 1
+    },
+    "top_risks": [
+      "MCP Server: stripe-mcp: Live Stripe secret key present in MCP env block",
+      "LangChain Agent: refund_agent: Agent can invoke financial tools (issue_refund)",
+      "LangChain Agent: refund_agent: Agent combines broad read access with financial/destructive actions",
+      "LangChain Agent: refund_agent: High-risk action (financial-action, high-blast-radius) runs with no human approval / in-the-loop gate detected",
+      "MCP Server: stripe-mcp: MCP exposes refund and charge tools to the model",
+      "MCP Server: stripe-mcp: High-risk action (financial-action) runs with no human approval / in-the-loop gate detected",
+      "MCP Server: github-mcp: Write + workflow-trigger access to source control",
+      "MCP Server: ledger-mcp: High-risk action (financial-action) runs with no human approval / in-the-loop gate detected",
+      "LangChain Agent: refund_agent: Agent can send outbound messages/notifications",
+      "LangGraph Flow: onboarding_kyc: PII flows into an LLM call from this agent"
+    ],
+    "bridges_available": [
+      "agent-validation",
+      "mcp-runtime",
+      "api-runtime"
+    ],
+    "resolve_here_count": 9,
+    "validate_runtime_count": 19
+  },
+  "frameworks": [
+    {
+      "id": "eu-ai-act",
+      "name": "EU AI Act",
+      "provides": [
+        "Technical documentation and record-keeping (Art. 11-12)",
+        "Risk management of AI systems (Art. 9)",
+        "Human oversight of high-risk actions (Art. 14)",
+        "Logging and monitoring of AI operation (Art. 12)",
+        "Data governance for AI systems (Art. 10)"
+      ]
+    },
+    {
+      "id": "nist-ai-rmf",
+      "name": "NIST AI RMF",
+      "provides": [
+        "Map: inventory and context of AI systems",
+        "Measure: identify and assess AI risks",
+        "Measure: AI system monitored in operation (MEASURE 3)",
+        "Measure: data privacy and provenance"
+      ]
+    },
+    {
+      "id": "iso-42001",
+      "name": "ISO/IEC 42001",
+      "provides": [
+        "AI system inventory (Annex A)",
+        "AI risk assessment",
+        "Operation and monitoring (Annex A.6.2.6)",
+        "Data for AI systems (Annex A.7)"
+      ]
+    },
+    {
+      "id": "owasp-llm",
+      "name": "OWASP LLM Top 10",
+      "provides": [
+        "Mapping of findings to LLM Top 10 categories"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "surface": "Anthropic SDK",
+      "category": "llm-sdk",
+      "evidence": {
+        "files": [
+          "src/llm/claude.py",
+          "src/agents/refund.py"
+        ],
+        "snippet": "client.messages.create(model='claude-opus-4-8', ...)",
+        "line_numbers": [],
+        "metadata": {
+          "model": "claude-opus-4-8",
+          "call_sites": 2
+        }
+      },
+      "permissions": [
+        "network: model provider"
+      ],
+      "risk_indicators": [
+        "user input flows into prompt"
+      ],
+      "detector_name": "llm_sdks",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "OpenAI SDK",
+      "category": "llm-sdk",
+      "evidence": {
+        "files": [
+          "src/llm/openai_client.py",
+          "src/support/triage.py"
+        ],
+        "snippet": "client.messages.create(model='gpt-4o', ...)",
+        "line_numbers": [],
+        "metadata": {
+          "model": "gpt-4o",
+          "call_sites": 2
+        }
+      },
+      "permissions": [
+        "network: model provider"
+      ],
+      "risk_indicators": [
+        "user input flows into prompt"
+      ],
+      "detector_name": "llm_sdks",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "AWS Bedrock",
+      "category": "llm-sdk",
+      "evidence": {
+        "files": [
+          "src/llm/bedrock.py"
+        ],
+        "snippet": "client.messages.create(model='anthropic.claude-3-sonnet', ...)",
+        "line_numbers": [],
+        "metadata": {
+          "model": "anthropic.claude-3-sonnet",
+          "call_sites": 1
+        }
+      },
+      "permissions": [
+        "network: model provider"
+      ],
+      "risk_indicators": [],
+      "detector_name": "llm_sdks",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "LangChain Agent: refund_agent",
+      "category": "agent-framework",
+      "evidence": {
+        "files": [
+          "src/agents/refund.py"
+        ],
+        "snippet": "AgentExecutor(tools=['query_customer_db', 'issue_refund', 'send_email'])",
+        "line_numbers": [],
+        "metadata": {
+          "tools": [
+            "query_customer_db",
+            "issue_refund",
+            "send_email"
+          ]
+        }
+      },
+      "permissions": [
+        "query_customer_db",
+        "issue_refund",
+        "send_email"
+      ],
+      "risk_indicators": [
+        "financial action exposed",
+        "high blast-radius combination"
+      ],
+      "detector_name": "agent_frameworks",
+      "severity": "high",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "financial-action",
+            "severity": "high",
+            "description": "Agent can invoke financial tools (issue_refund)",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "Gate financial tools behind human approval; least-privilege the agent.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 9"
+              }
+            ]
+          },
+          {
+            "flag": "messaging-action",
+            "severity": "medium",
+            "description": "Agent can send outbound messages/notifications",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "Rate-limit and gate outbound messaging behind approval.",
+            "standards": []
+          },
+          {
+            "flag": "high-blast-radius",
+            "severity": "high",
+            "description": "Agent combines broad read access with financial/destructive actions",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "Split read and write agents; apply least-privilege per agent.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 9"
+              }
+            ]
+          },
+          {
+            "flag": "no-human-oversight",
+            "severity": "high",
+            "description": "High-risk action (financial-action, high-blast-radius) runs with no human approval / in-the-loop gate detected",
+            "owasp": [
+              "LLM06",
+              "LLM09"
+            ],
+            "remediation": "Put a human-in-the-loop approval step in front of this action (approval gate, confirmation, or a LangGraph interrupt). If approval is enforced elsewhere, confirm the gate sits on this path.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 14"
+              }
+            ]
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": null,
+        "trust_label": "",
+        "registry_match": "",
+        "owasp_mappings": [
+          "LLM06",
+          "LLM09"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "agent-validation",
+          "label": "Coming soon: agent validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=agent-framework&risk=financial-action&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this agent be driven to an unauthorized action (agent-to-tool authorization abuse, agent-exposed API)?"
+    },
+    {
+      "surface": "CrewAI Crew: support_crew",
+      "category": "agent-framework",
+      "evidence": {
+        "files": [
+          "src/agents/support_crew.py"
+        ],
+        "snippet": "AgentExecutor(tools=['search_kb', 'create_ticket', 'escalate'])",
+        "line_numbers": [],
+        "metadata": {
+          "tools": [
+            "search_kb",
+            "create_ticket",
+            "escalate"
+          ]
+        }
+      },
+      "permissions": [
+        "search_kb",
+        "create_ticket",
+        "escalate"
+      ],
+      "risk_indicators": [],
+      "detector_name": "agent_frameworks",
+      "severity": "low",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": null,
+        "trust_label": "",
+        "registry_match": "",
+        "owasp_mappings": []
+      },
+      "bridges": [
+        {
+          "sku": "agent-validation",
+          "label": "Coming soon: agent validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=agent-framework&risk=no-observability&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this agent be driven to an unauthorized action (agent-to-tool authorization abuse, agent-exposed API)?"
+    },
+    {
+      "surface": "LangGraph Flow: onboarding_kyc",
+      "category": "agent-framework",
+      "evidence": {
+        "files": [
+          "src/agents/onboarding.py"
+        ],
+        "snippet": "AgentExecutor(tools=['read_pii', 'verify_identity', 'approve_account'])",
+        "line_numbers": [],
+        "metadata": {
+          "tools": [
+            "read_pii",
+            "verify_identity",
+            "approve_account"
+          ]
+        }
+      },
+      "permissions": [
+        "read_pii",
+        "verify_identity",
+        "approve_account"
+      ],
+      "risk_indicators": [
+        "PII flows into LLM call",
+        "approval action exposed"
+      ],
+      "detector_name": "agent_frameworks",
+      "severity": "medium",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "pii-to-llm",
+            "severity": "medium",
+            "description": "PII flows into an LLM call from this agent",
+            "owasp": [
+              "LLM02"
+            ],
+            "remediation": "Redact or minimize PII before prompting; review the data flow.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 10"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.7"
+              }
+            ]
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": null,
+        "trust_label": "",
+        "registry_match": "",
+        "owasp_mappings": [
+          "LLM02"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "agent-validation",
+          "label": "Coming soon: agent validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=agent-framework&risk=pii-to-llm&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this agent be driven to an unauthorized action (agent-to-tool authorization abuse, agent-exposed API)?"
+    },
+    {
+      "surface": "MCP Server: stripe-mcp",
+      "category": "mcp-server",
+      "evidence": {
+        "files": [
+          ".mcp.json"
+        ],
+        "snippet": "\"stripe-mcp\": {\"command\": \"npx\", \"args\": [\"stripe-mcp\"], \"env\": {...}}",
+        "line_numbers": [
+          4
+        ],
+        "metadata": {
+          "tools": [
+            "create_charge",
+            "refund",
+            "list_customers"
+          ],
+          "reaches": [
+            {
+              "category": "saas",
+              "url": "https://api.stripe.com",
+              "source_key": "STRIPE_API_BASE"
+            },
+            {
+              "category": "database",
+              "url": "postgresql://****:****@db.acme.internal/payments",
+              "source_key": "DATABASE_URL"
+            }
+          ],
+          "models": [
+            "gpt-4o"
+          ]
+        }
+      },
+      "permissions": [
+        "create_charge",
+        "refund",
+        "list_customers"
+      ],
+      "risk_indicators": [
+        "financial action exposed",
+        "secret in env block"
+      ],
+      "detector_name": "mcp_audit",
+      "severity": "critical",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "secrets-detected",
+            "severity": "critical",
+            "description": "Live Stripe secret key present in MCP env block",
+            "owasp": [
+              "LLM02"
+            ],
+            "remediation": "Move the key to a secrets manager; reference by name only.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 15"
+              }
+            ]
+          },
+          {
+            "flag": "financial-action",
+            "severity": "high",
+            "description": "MCP exposes refund and charge tools to the model",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "Gate financial tools behind human approval.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 9"
+              }
+            ]
+          },
+          {
+            "flag": "unverified-source",
+            "severity": "medium",
+            "description": "MCP server not found in known registry",
+            "owasp": [
+              "LLM03"
+            ],
+            "remediation": "",
+            "standards": [
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.10"
+              }
+            ]
+          },
+          {
+            "flag": "no-human-oversight",
+            "severity": "high",
+            "description": "High-risk action (financial-action) runs with no human approval / in-the-loop gate detected",
+            "owasp": [
+              "LLM06",
+              "LLM09"
+            ],
+            "remediation": "Put a human-in-the-loop approval step in front of this action (approval gate, confirmation, or a LangGraph interrupt). If approval is enforced elsewhere, confirm the gate sits on this path.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 14"
+              }
+            ]
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [
+          {
+            "name": "STRIPE_SECRET_KEY",
+            "secret_type": "stripe-key",
+            "confidence": "high",
+            "severity": "critical",
+            "location": ".mcp.json:env"
+          }
+        ],
+        "trust_score": null,
+        "trust_label": "unknown",
+        "registry_match": "unknown",
+        "owasp_mappings": [
+          "LLM02",
+          "LLM06",
+          "LLM03",
+          "LLM09"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "mcp-runtime",
+          "label": "Coming soon: MCP runtime validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=mcp-server&risk=secrets-detected&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this MCP server's tools be abused at runtime (tool abuse, agent-to-tool BOLA/BFLA, over-provisioned permissions)?"
+    },
+    {
+      "surface": "MCP Server: github-mcp",
+      "category": "mcp-server",
+      "evidence": {
+        "files": [
+          ".mcp.json"
+        ],
+        "snippet": "\"github-mcp\": {\"command\": \"npx\", \"args\": [\"@modelcontextprotocol/server-github\"]}",
+        "line_numbers": [
+          9
+        ],
+        "metadata": {
+          "tools": [
+            "read_repo",
+            "write_repo",
+            "run_workflow"
+          ]
+        }
+      },
+      "permissions": [
+        "read_repo",
+        "write_repo",
+        "run_workflow"
+      ],
+      "risk_indicators": [
+        "broad permissions"
+      ],
+      "detector_name": "mcp_audit",
+      "severity": "high",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "broad-permissions",
+            "severity": "high",
+            "description": "Write + workflow-trigger access to source control",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "Scope the token to read-only or specific repos.",
+            "standards": []
+          },
+          {
+            "flag": "shell-access",
+            "severity": "medium",
+            "description": "Can trigger CI workflows (indirect command execution)",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "",
+            "standards": []
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": 62.0,
+        "trust_label": "community",
+        "registry_match": "known",
+        "owasp_mappings": [
+          "LLM06"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "mcp-runtime",
+          "label": "Coming soon: MCP runtime validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=mcp-server&risk=broad-permissions&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this MCP server's tools be abused at runtime (tool abuse, agent-to-tool BOLA/BFLA, over-provisioned permissions)?"
+    },
+    {
+      "surface": "MCP Server: ledger-mcp",
+      "category": "mcp-server",
+      "evidence": {
+        "files": [
+          "services/ledger/mcp_server.py"
+        ],
+        "snippet": "FastMCP('ledger-mcp')",
+        "line_numbers": [
+          22
+        ],
+        "metadata": {
+          "tools": [
+            "query_ledger",
+            "post_entry"
+          ]
+        }
+      },
+      "permissions": [
+        "query_ledger",
+        "post_entry"
+      ],
+      "risk_indicators": [
+        "in-house MCP server (custom code, audit recommended)",
+        "financial action exposed"
+      ],
+      "detector_name": "mcp_audit",
+      "severity": "high",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "unverified-source",
+            "severity": "medium",
+            "description": "In-house MCP server, not independently audited",
+            "owasp": [
+              "LLM03"
+            ],
+            "remediation": "",
+            "standards": [
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.10"
+              }
+            ]
+          },
+          {
+            "flag": "financial-action",
+            "severity": "medium",
+            "description": "Posts ledger entries",
+            "owasp": [
+              "LLM06"
+            ],
+            "remediation": "",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 9"
+              }
+            ]
+          },
+          {
+            "flag": "no-human-oversight",
+            "severity": "high",
+            "description": "High-risk action (financial-action) runs with no human approval / in-the-loop gate detected",
+            "owasp": [
+              "LLM06",
+              "LLM09"
+            ],
+            "remediation": "Put a human-in-the-loop approval step in front of this action (approval gate, confirmation, or a LangGraph interrupt). If approval is enforced elsewhere, confirm the gate sits on this path.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 14"
+              }
+            ]
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": null,
+        "trust_label": "unknown",
+        "registry_match": "unknown",
+        "owasp_mappings": [
+          "LLM03",
+          "LLM06",
+          "LLM09"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "mcp-runtime",
+          "label": "Coming soon: MCP runtime validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=mcp-server&risk=no-human-oversight&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this MCP server's tools be abused at runtime (tool abuse, agent-to-tool BOLA/BFLA, over-provisioned permissions)?"
+    },
+    {
+      "surface": "MCP Server: weather-mcp",
+      "category": "mcp-server",
+      "evidence": {
+        "files": [
+          ".mcp.json"
+        ],
+        "snippet": "\"weather-mcp\": {\"command\": \"npx\", \"args\": [\"weather-mcp\"]}",
+        "line_numbers": [
+          14
+        ],
+        "metadata": {
+          "tools": [
+            "get_forecast"
+          ]
+        }
+      },
+      "permissions": [
+        "get_forecast"
+      ],
+      "risk_indicators": [],
+      "detector_name": "mcp_audit",
+      "severity": "low",
+      "audit": {
+        "risk_flags": [
+          {
+            "flag": "remote-mcp",
+            "severity": "low",
+            "description": "Remote MCP over HTTP",
+            "owasp": [
+              "LLM03"
+            ],
+            "remediation": "",
+            "standards": [
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.10"
+              }
+            ]
+          },
+          {
+            "flag": "no-observability",
+            "severity": "low",
+            "description": "AI execution surface has no logging/tracing configured (no observability signal found in the repo)",
+            "owasp": [],
+            "remediation": "Wire AI tracing/logging (OpenTelemetry, LangSmith, Langfuse, or app logging around the calls). If observability is configured outside this repo (a sidecar or platform agent), confirm it covers this surface.",
+            "standards": [
+              {
+                "framework": "EU AI Act",
+                "framework_id": "eu-ai-act",
+                "clause": "Art. 12"
+              },
+              {
+                "framework": "NIST AI RMF",
+                "framework_id": "nist-ai-rmf",
+                "clause": "MEASURE 3"
+              },
+              {
+                "framework": "ISO 42001",
+                "framework_id": "iso-42001",
+                "clause": "A.6.2.6"
+              }
+            ]
+          }
+        ],
+        "secrets": [],
+        "trust_score": 91.0,
+        "trust_label": "verified",
+        "registry_match": "known",
+        "owasp_mappings": [
+          "LLM03"
+        ]
+      },
+      "bridges": [
+        {
+          "sku": "mcp-runtime",
+          "label": "Coming soon: MCP runtime validation in APIsec",
+          "url": "https://www.apisec.ai/products?category=mcp-server&risk=remote-mcp&utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "coming"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "coming",
+      "runtime_question": "Can this MCP server's tools be abused at runtime (tool abuse, agent-to-tool BOLA/BFLA, over-provisioned permissions)?"
+    },
+    {
+      "surface": "LiteLLM Proxy",
+      "category": "model-gateway",
+      "evidence": {
+        "files": [
+          "deploy/litellm.config.yaml"
+        ],
+        "snippet": "model_list: [...]",
+        "line_numbers": [],
+        "metadata": {
+          "providers": 4
+        }
+      },
+      "permissions": [
+        "routes production LLM traffic"
+      ],
+      "risk_indicators": [
+        "multi-model routing layer (production traffic flows through this)"
+      ],
+      "detector_name": "model_gateways",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "Portkey Gateway",
+      "category": "model-gateway",
+      "evidence": {
+        "files": [
+          "src/llm/portkey.py"
+        ],
+        "snippet": "Portkey(api_key=...)",
+        "line_numbers": [],
+        "metadata": {}
+      },
+      "permissions": [
+        "routes production LLM traffic"
+      ],
+      "risk_indicators": [],
+      "detector_name": "model_gateways",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "Self-hosted vLLM",
+      "category": "ai-infra",
+      "evidence": {
+        "files": [
+          "deploy/k8s/vllm-deployment.yaml"
+        ],
+        "snippet": "image: vllm/vllm-openai",
+        "line_numbers": [],
+        "metadata": {
+          "runtime": "vllm"
+        }
+      },
+      "permissions": [
+        "self-hosted inference"
+      ],
+      "risk_indicators": [
+        "self-hosted LLM runtime (operational responsibility on the team)"
+      ],
+      "detector_name": "ai_infra",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "AWS Bedrock endpoint",
+      "category": "ai-infra",
+      "evidence": {
+        "files": [
+          "infra/terraform/bedrock.tf"
+        ],
+        "snippet": "resource \"aws_bedrock_...\"",
+        "line_numbers": [],
+        "metadata": {
+          "cloud": "aws"
+        }
+      },
+      "permissions": [
+        "managed inference"
+      ],
+      "risk_indicators": [
+        "high-cost AI infrastructure (billing exposure)"
+      ],
+      "detector_name": "ai_infra",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "AI provider keys (.env)",
+      "category": "env-key",
+      "evidence": {
+        "files": [
+          ".env.example"
+        ],
+        "snippet": "OPENAI_API_KEY=\nANTHROPIC_API_KEY=\nLANGCHAIN_API_KEY=",
+        "line_numbers": [],
+        "metadata": {
+          "keys": [
+            "OPENAI_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "LANGCHAIN_API_KEY"
+          ]
+        }
+      },
+      "permissions": [
+        "names only; values never read"
+      ],
+      "risk_indicators": [
+        "multiple AI provider keys present"
+      ],
+      "detector_name": "env_keys",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "Observability key (.env)",
+      "category": "env-key",
+      "evidence": {
+        "files": [
+          ".env.example"
+        ],
+        "snippet": "LANGSMITH_API_KEY=",
+        "line_numbers": [],
+        "metadata": {
+          "keys": [
+            "LANGSMITH_API_KEY"
+          ]
+        }
+      },
+      "permissions": [
+        "names only"
+      ],
+      "risk_indicators": [
+        "observability/tracing key present (production telemetry to third party)"
+      ],
+      "detector_name": "env_keys",
+      "severity": null,
+      "audit": null,
+      "bridges": [],
+      "disposition": "resolve-here",
+      "runtime_status": "n/a",
+      "runtime_question": null
+    },
+    {
+      "surface": "REST API: POST /v1/orders/{id}/refund",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/orders/{id}/refund:\n    post:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "POST",
+          "path": "/v1/orders/{id}/refund",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: GET /v1/orders/{id}",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/orders/{id}:\n    get:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "GET",
+          "path": "/v1/orders/{id}",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "reads data"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: POST /v1/payments",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/payments:\n    post:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "POST",
+          "path": "/v1/payments",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: GET /v1/customers/{id}",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/customers/{id}:\n    get:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "GET",
+          "path": "/v1/customers/{id}",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "reads data"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: PUT /v1/customers/{id}",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/customers/{id}:\n    put:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "PUT",
+          "path": "/v1/customers/{id}",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: POST /v1/auth/token",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/auth/token:\n    post:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "POST",
+          "path": "/v1/auth/token",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: GET /v1/accounts/{account_id}/balance",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/accounts/{account_id}/balance:\n    get:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "GET",
+          "path": "/v1/accounts/{account_id}/balance",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "reads data"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: POST /v1/transfers",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/transfers:\n    post:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "POST",
+          "path": "/v1/transfers",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: DELETE /v1/cards/{card_id}",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/cards/{card_id}:\n    delete:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "DELETE",
+          "path": "/v1/cards/{card_id}",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: GET /v1/transactions",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/transactions:\n    get:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "GET",
+          "path": "/v1/transactions",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "reads data"
+      ],
+      "risk_indicators": [],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: POST /internal/ledger/post",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/internal/ledger/post:\n    post:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "POST",
+          "path": "/internal/ledger/post",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "mutates state"
+      ],
+      "risk_indicators": [],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    },
+    {
+      "surface": "REST API: GET /v1/invoices/{id}",
+      "category": "api",
+      "evidence": {
+        "files": [
+          "openapi.yaml"
+        ],
+        "snippet": "/v1/invoices/{id}:\n    get:",
+        "line_numbers": [],
+        "metadata": {
+          "method": "GET",
+          "path": "/v1/invoices/{id}",
+          "source_spec": "openapi.yaml",
+          "auth": "bearer",
+          "framework": "fastapi"
+        }
+      },
+      "permissions": [
+        "reads data"
+      ],
+      "risk_indicators": [
+        "object-id in path (BOLA candidate)"
+      ],
+      "detector_name": "api_endpoints",
+      "severity": null,
+      "audit": null,
+      "bridges": [
+        {
+          "sku": "api-runtime",
+          "label": "Onboard this API for outside-in runtime testing in APIsec",
+          "url": "https://www.apisec.ai/products?utm_source=ai-surface&utm_medium=ui&utm_campaign=oss-funnel",
+          "status": "live"
+        }
+      ],
+      "disposition": "validate-runtime",
+      "runtime_status": "live",
+      "runtime_question": "Is this endpoint actually exploitable (BOLA, broken auth, business-logic abuse) against the running application?"
+    }
+  ],
+  "errors": []
+}
